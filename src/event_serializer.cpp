@@ -1,7 +1,9 @@
 #include <cll/event_serializer.h>
 #include <cll/event.h>
 #include <random>
+#ifndef _WIN32
 #include <sys/utsname.h>
+#endif
 
 using namespace cll;
 
@@ -10,11 +12,16 @@ EventSerializer::EventSerializer() {
     std::uniform_int_distribution<long long> ldist(0, std::numeric_limits<long long>::max());
     epoch = ldist(dev);
 
+#ifdef _WIN32
+    os = "Windows";
+    osVer = "";
+#else
     struct utsname osInfo;
     if (uname(&osInfo) == 0) {
         os = osInfo.sysname;
         osVer = osInfo.release;
     }
+#endif
 }
 
 std::string EventSerializer::getEventTimeAsString(std::chrono::system_clock::time_point timepoint) {

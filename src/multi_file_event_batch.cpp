@@ -25,7 +25,11 @@ std::list<long long> MultiFileEventBatch::getBatches() {
         return ret;
     struct dirent* dp;
     while ((dp = readdir(dir)) != nullptr) {
+#ifndef _WIN32
         if (dp->d_type == DT_REG) {
+#else
+        {
+#endif
             size_t len = strlen(dp->d_name);
             if (len < prefix.length() + suffix.length() ||
                     memcmp(dp->d_name, prefix.data(), prefix.length()) != 0 ||
